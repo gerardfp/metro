@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Metrónomo</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpolygon points='22,8 42,8 54,56 10,56' fill='%231e2430' stroke='%23f59e0b' stroke-width='4'/%3E%3Cline x1='32' y1='48' x2='46' y2='14' stroke='%2338bdf8' stroke-width='4' stroke-linecap='round'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body data-bg-mode="both">
+  <div class="bg-stage" aria-hidden="true">
+    <div class="bg-lights" id="bg-lights">
+      <div class="ambient-bloom" id="ambient-bloom"></div>
+      <div class="light-array" id="light-array"></div>
+    </div>
+
+    <div class="bg-metronome" id="bg-metronome">
+      <svg class="metronome-svg" viewBox="0 0 400 580" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="wood-body" x1="80" y1="40" x2="320" y2="540" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stop-color="#2c221e" />
+            <stop offset="50%" stop-color="#1c1513" />
+            <stop offset="100%" stop-color="#110d0c" />
+          </linearGradient>
+          <linearGradient id="wood-bevel" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#4b3830" />
+            <stop offset="50%" stop-color="#241a17" />
+            <stop offset="100%" stop-color="#0c0908" />
+          </linearGradient>
+          <linearGradient id="scale-plate" x1="200" y1="70" x2="200" y2="450" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stop-color="#151922" />
+            <stop offset="100%" stop-color="#0c0f15" />
+          </linearGradient>
+          <linearGradient id="rod-metal" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0%" stop-color="#94a3b8" />
+            <stop offset="45%" stop-color="#f8fafc" />
+            <stop offset="100%" stop-color="#64748b" />
+          </linearGradient>
+          <linearGradient id="brass-weight" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#fde68a" />
+            <stop offset="45%" stop-color="#eab308" />
+            <stop offset="100%" stop-color="#a16207" />
+          </linearGradient>
+          <linearGradient id="front-apron" x1="70" y1="420" x2="330" y2="540" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stop-color="#332621" />
+            <stop offset="50%" stop-color="#1d1512" />
+            <stop offset="100%" stop-color="#100b0a" />
+          </linearGradient>
+        </defs>
+
+        <!-- Floor shadow -->
+        <ellipse cx="200" cy="554" rx="165" ry="14" fill="rgba(0, 0, 0, 0.65)" />
+
+        <!-- Feet -->
+        <rect x="78" y="534" width="32" height="14" rx="4" fill="#0d0a09" stroke="#3b2c26" stroke-width="1.5" />
+        <rect x="290" y="534" width="32" height="14" rx="4" fill="#0d0a09" stroke="#3b2c26" stroke-width="1.5" />
+
+        <!-- Winding key on right side -->
+        <g opacity="0.85">
+          <rect x="331" y="472" width="12" height="6" rx="2" fill="#cbd5e1" />
+          <ellipse cx="347" cy="475" rx="6" ry="11" stroke="#cbd5e1" stroke-width="3" fill="none" />
+        </g>
+
+        <!-- Outer Pyramid Casing -->
+        <polygon points="154,36 246,36 344,536 56,536" fill="url(#wood-body)" stroke="url(#wood-bevel)" stroke-width="6" stroke-linejoin="round" />
+
+        <!-- Top cap detail -->
+        <polygon points="150,36 250,36 242,24 158,24" fill="#3a2b25" stroke="#4d3931" stroke-width="1.5" stroke-linejoin="round" />
+
+        <!-- Recessed Scale Plate -->
+        <polygon points="168,60 232,60 304,436 96,436" fill="url(#scale-plate)" stroke="#382b25" stroke-width="2.5" />
+
+        <!-- Center vertical guide line -->
+        <line x1="200" y1="74" x2="200" y2="430" stroke="rgba(255,255,255,0.08)" stroke-width="1.5" />
+
+        <!-- Graduated Tempo Scale Ticks -->
+        <g stroke="rgba(226, 232, 240, 0.3)" stroke-width="1.5" stroke-linecap="round">
+          <line x1="184" y1="95" x2="216" y2="95" />
+          <line x1="188" y1="125" x2="212" y2="125" />
+          <line x1="182" y1="155" x2="218" y2="155" />
+          <line x1="188" y1="185" x2="212" y2="185" />
+          <line x1="180" y1="215" x2="220" y2="215" />
+          <line x1="188" y1="245" x2="212" y2="245" />
+          <line x1="178" y1="275" x2="222" y2="275" />
+          <line x1="188" y1="305" x2="212" y2="305" />
+          <line x1="176" y1="335" x2="224" y2="335" />
+          <line x1="188" y1="365" x2="212" y2="365" />
+          <line x1="174" y1="395" x2="226" y2="395" />
+        </g>
+
+        <!-- Scale numbers -->
+        <g fill="rgba(226, 232, 240, 0.38)" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11" text-anchor="end">
+          <text x="176" y="99">40</text>
+          <text x="174" y="159">60</text>
+          <text x="172" y="219">96</text>
+          <text x="170" y="279">120</text>
+          <text x="168" y="339">160</text>
+          <text x="166" y="399">208</text>
+        </g>
+        <g fill="rgba(226, 232, 240, 0.38)" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11" text-anchor="start">
+          <text x="220" y="129">50</text>
+          <text x="220" y="189">80</text>
+          <text x="220" y="249">108</text>
+          <text x="220" y="309">144</text>
+          <text x="220" y="369">184</text>
+        </g>
+
+        <!-- Escapement tick pulse indicator -->
+        <circle id="escapement-flash" cx="200" cy="422" r="12" fill="rgba(245, 158, 11, 0)" />
+
+        <!-- Pendulum Arm Group (pivots at 200, 445) -->
+        <g id="pendulum-arm">
+          <!-- Steel shaft -->
+          <rect x="197" y="72" width="6" height="395" rx="3" fill="url(#rod-metal)" />
+          <!-- Top tip -->
+          <circle cx="200" cy="72" r="4.5" fill="#e2e8f0" />
+
+          <!-- Sliding Brass Counterweight -->
+          <g id="pendulum-weight" transform="translate(0, 255)">
+            <polygon points="181,-18 219,-18 214,18 186,18" fill="url(#brass-weight)" stroke="#fef08a" stroke-width="1" stroke-linejoin="round" />
+            <line x1="184" y1="0" x2="216" y2="0" stroke="rgba(120, 53, 15, 0.55)" stroke-width="1.5" />
+          </g>
+
+          <!-- Pivot nut -->
+          <circle cx="200" cy="445" r="9" fill="#cbd5e1" stroke="#475569" stroke-width="2" />
+        </g>
+
+        <!-- Lower Front Wooden Apron covering pivot base -->
+        <polygon points="94,434 306,434 341,533 59,533" fill="url(#front-apron)" stroke="#3f2e27" stroke-width="2" stroke-linejoin="round" />
+        <!-- Brass inlay badge trim -->
+        <rect x="166" y="476" width="68" height="10" rx="5" fill="url(#brass-weight)" opacity="0.65" />
+      </svg>
+    </div>
+  </div>
+
+  <main class="metronome-panel">
+    <h1 class="visually-hidden">Metrónomo</h1>
+
+    <!-- Tempo Control Row: -5 -1 [input] +1 +5 -->
+    <div class="tempo-row">
+      <button type="button" class="step-btn" data-tempo-delta="-5" aria-label="Restar 5 al tempo">-5</button>
+      <button type="button" class="step-btn" data-tempo-delta="-1" aria-label="Restar 1 al tempo">-1</button>
+
+      <div class="tempo-input-wrap">
+        <label for="tempo-input" class="visually-hidden">Tempo</label>
+        <input
+          id="tempo-input"
+          name="tempo"
+          type="text"
+          inputmode="numeric"
+          pattern="[0-9]*"
+          maxlength="3"
+          value="120"
+          autocorrect="off"
+          autocapitalize="none"
+          spellcheck="false"
+          enterkeyhint="done"
+        >
+      </div>
+
+      <button type="button" class="step-btn" data-tempo-delta="1" aria-label="Sumar 1 al tempo">+1</button>
+      <button type="button" class="step-btn" data-tempo-delta="5" aria-label="Sumar 5 al tempo">+5</button>
+    </div>
+
+    <!-- Compás Row: 1 to 8 -->
+    <fieldset class="meter-fieldset">
+      <legend class="visually-hidden">Compás</legend>
+      <div class="meter-grid" id="meter-grid">
+        <div class="meter-item">
+          <input type="radio" name="meter" id="meter-1" value="1" class="visually-hidden">
+          <label for="meter-1" class="meter-pill" data-beat-pill="1">1</label>
+        </div>
+        <div class="meter-item">
+          <input type="radio" name="meter" id="meter-2" value="2" class="visually-hidden">
+          <label for="meter-2" class="meter-pill" data-beat-pill="2">2</label>
+        </div>
+        <div class="meter-item">
+          <input type="radio" name="meter" id="meter-3" value="3" class="visually-hidden">
+          <label for="meter-3" class="meter-pill" data-beat-pill="3">3</label>
+        </div>
+        <div class="meter-item">
+          <input type="radio" name="meter" id="meter-4" value="4" class="visually-hidden" checked>
+          <label for="meter-4" class="meter-pill" data-beat-pill="4">4</label>
+        </div>
+        <div class="meter-item">
+          <input type="radio" name="meter" id="meter-5" value="5" class="visually-hidden">
+          <label for="meter-5" class="meter-pill" data-beat-pill="5">5</label>
+        </div>
+        <div class="meter-item">
+          <input type="radio" name="meter" id="meter-6" value="6" class="visually-hidden">
+          <label for="meter-6" class="meter-pill" data-beat-pill="6">6</label>
+        </div>
+        <div class="meter-item">
+          <input type="radio" name="meter" id="meter-7" value="7" class="visually-hidden">
+          <label for="meter-7" class="meter-pill" data-beat-pill="7">7</label>
+        </div>
+        <div class="meter-item">
+          <input type="radio" name="meter" id="meter-8" value="8" class="visually-hidden">
+          <label for="meter-8" class="meter-pill" data-beat-pill="8">8</label>
+        </div>
+      </div>
+    </fieldset>
+
+    <!-- Actions Row: Play/Stop + Config -->
+    <div class="actions-row">
+      <button type="button" id="play-btn" class="play-btn" aria-pressed="false" aria-label="Iniciar metrónomo">
+        <svg class="icon-play" viewBox="0 0 24 24" width="26" height="26" aria-hidden="true">
+          <polygon points="7,4 20,12 7,20" fill="currentColor" />
+        </svg>
+        <svg class="icon-stop" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true">
+          <rect x="6" y="6" width="12" height="12" rx="2" fill="currentColor" />
+        </svg>
+      </button>
+
+      <button
+        type="button"
+        id="config-btn"
+        class="config-btn"
+        command="show-modal"
+        commandfor="config-dialog"
+        aria-label="Configuración"
+      >
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="3" />
+          <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" />
+        </svg>
+      </button>
+    </div>
+  </main>
+
+  <!-- Native Modal Dialog for Sound & Background Config -->
+  <dialog id="config-dialog" closedby="any" aria-labelledby="config-title">
+    <div class="dialog-header">
+      <h1 id="config-title">Configuración</h1>
+      <button
+        type="button"
+        id="close-config-btn"
+        class="dialog-close-btn"
+        commandfor="config-dialog"
+        command="close"
+        aria-label="Cerrar configuración"
+        autofocus
+      >
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true">
+          <line x1="18" y1="6" x2="6" y2="18" />
+          <line x1="6" y1="6" x2="18" y2="18" />
+        </svg>
+      </button>
+    </div>
+
+    <div class="dialog-body">
+      <div class="config-section">
+        <div class="field-group">
+          <label for="sound-accent">Sonido 1</label>
+          <div class="select-with-preview">
+            <select id="sound-accent" name="sound_accent">
+              <option value="woodblock">Madera</option>
+              <option value="bell">Campana</option>
+              <option value="mechanical">Mecánico</option>
+              <option value="digital">Digital</option>
+              <option value="stick">Baqueta</option>
+              <option value="drum">Tambor</option>
+            </select>
+            <button type="button" id="preview-accent" class="preview-btn" aria-label="Escuchar sonido 1">
+              <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
+                <polygon points="7,4 20,12 7,20" fill="currentColor" />
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <div class="field-group">
+          <label for="pitch-accent">Tono 1</label>
+          <input type="range" id="pitch-accent" name="pitch_accent" min="0.6" max="1.6" step="0.05" value="1.3">
+        </div>
+      </div>
+
+      <div class="config-section">
+        <div class="field-group">
+          <label for="sound-beat">Sonido resto</label>
+          <div class="select-with-preview">
+            <select id="sound-beat" name="sound_beat">
+              <option value="woodblock">Madera</option>
+              <option value="mechanical" selected>Mecánico</option>
+              <option value="digital">Digital</option>
+              <option value="stick">Baqueta</option>
+              <option value="bell">Campana</option>
+              <option value="drum">Tambor</option>
+            </select>
+            <button type="button" id="preview-beat" class="preview-btn" aria-label="Escuchar sonido resto">
+              <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
+                <polygon points="7,4 20,12 7,20" fill="currentColor" />
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <div class="field-group">
+          <label for="pitch-beat">Tono resto</label>
+          <input type="range" id="pitch-beat" name="pitch_beat" min="0.6" max="1.6" step="0.05" value="0.9">
+        </div>
+      </div>
+
+      <div class="field-group">
+        <label for="volume-range">Volumen</label>
+        <input type="range" id="volume-range" name="volume" min="0" max="1" step="0.01" value="0.85">
+      </div>
+
+      <fieldset class="bg-fieldset">
+        <legend>Fondo</legend>
+        <div class="bg-options">
+          <div class="bg-option">
+            <input type="radio" name="bg_mode" id="bg-metronome-opt" value="metronome" class="visually-hidden">
+            <label for="bg-metronome-opt">Metrónomo</label>
+          </div>
+          <div class="bg-option">
+            <input type="radio" name="bg_mode" id="bg-lights-opt" value="lights" class="visually-hidden">
+            <label for="bg-lights-opt">Luces</label>
+          </div>
+          <div class="bg-option">
+            <input type="radio" name="bg_mode" id="bg-both-opt" value="both" class="visually-hidden" checked>
+            <label for="bg-both-opt">Ambos</label>
+          </div>
+          <div class="bg-option">
+            <input type="radio" name="bg_mode" id="bg-none-opt" value="none" class="visually-hidden">
+            <label for="bg-none-opt">Ninguno</label>
+          </div>
+        </div>
+      </fieldset>
+    </div>
+  </dialog>
+
+  <script defer src="app.js"></script>
+</body>
+</html>

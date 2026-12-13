@@ -1,0 +1,690 @@
+:root {
+  --bg-deep: #06080d;
+  --bg-surface: rgba(15, 20, 30, 0.74);
+  --bg-dialog: #111622;
+  --border-subtle: rgba(255, 255, 255, 0.11);
+  --border-strong: rgba(255, 255, 255, 0.22);
+  --text-primary: #f8fafc;
+  --text-muted: #94a3b8;
+  --accent-one: #f59e0b;
+  --accent-one-glow: rgba(245, 158, 11, 0.55);
+  --accent-rest: #38bdf8;
+  --accent-rest-glow: rgba(56, 189, 248, 0.5);
+  --focus-ring: #38bdf8;
+
+  --pendulum-angle: 0deg;
+  --bloom-color: 245, 158, 11;
+  --bloom-opacity: 0.06;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  height: 100%;
+  background-color: var(--bg-deep);
+  color: var(--text-primary);
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+body {
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: center;
+  padding: clamp(1rem, 3vw, 2rem);
+  padding-block-end: clamp(1.25rem, 5dvh, 3rem);
+  overflow: hidden;
+  position: relative;
+  background: radial-gradient(circle at 50% 38%, #111726 0%, #06080d 72%);
+}
+
+/* Canonical accessible visually-hidden utility */
+.visually-hidden {
+  position: absolute;
+  clip-path: inset(50%);
+  overflow: hidden;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  border: 0;
+  white-space: nowrap;
+}
+
+/* =========================
+   Background Visual Stage
+   ========================= */
+.bg-stage {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  overflow: hidden;
+}
+
+.bg-lights,
+.bg-metronome {
+  position: absolute;
+  inset: 0;
+  transition: opacity 0.35s ease;
+}
+
+body[data-bg-mode="metronome"] .bg-lights {
+  opacity: 0;
+}
+
+body[data-bg-mode="lights"] .bg-metronome {
+  opacity: 0;
+}
+
+body[data-bg-mode="none"] .bg-lights,
+body[data-bg-mode="none"] .bg-metronome {
+  opacity: 0;
+}
+
+/* Ambient radial stage bloom */
+.ambient-bloom {
+  position: absolute;
+  inset: -15%;
+  background: radial-gradient(
+    circle at 50% 42%,
+    rgba(var(--bloom-color), var(--bloom-opacity)) 0%,
+    rgba(var(--bloom-color), calc(var(--bloom-opacity) * 0.35)) 32%,
+    transparent 68%
+  );
+  transition: opacity 0.22s ease-out;
+  will-change: background;
+}
+
+/* Dynamic beat lights array */
+.light-array {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  justify-content: space-evenly;
+  align-items: stretch;
+  padding-inline: clamp(1rem, 6vw, 6rem);
+  gap: clamp(0.5rem, 2vw, 2rem);
+}
+
+.stage-light {
+  flex: 1;
+  max-width: 160px;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding-block-start: clamp(3rem, 18dvh, 9rem);
+}
+
+/* Vertical atmospheric light beam */
+.stage-light::before {
+  content: "";
+  position: absolute;
+  inset-block: 0;
+  width: 100%;
+  background: linear-gradient(
+    180deg,
+    rgba(var(--light-rgb), var(--beam-alpha, 0.03)) 0%,
+    rgba(var(--light-rgb), calc(var(--beam-alpha, 0.03) * 0.35)) 55%,
+    transparent 92%
+  );
+  filter: blur(18px);
+  transition: opacity 0.25s ease-out;
+}
+
+/* Glowing studio lamp orb */
+.stage-light-orb {
+  width: clamp(24px, 4.5vw, 48px);
+  height: clamp(24px, 4.5vw, 48px);
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    rgba(255, 255, 255, var(--orb-core, 0.14)) 0%,
+    rgba(var(--light-rgb), var(--orb-alpha, 0.18)) 52%,
+    transparent 100%
+  );
+  border: 1.5px solid rgba(var(--light-rgb), var(--orb-border, 0.28));
+  box-shadow: 0 0 24px rgba(var(--light-rgb), var(--orb-glow, 0.08));
+  transform: scale(var(--orb-scale, 1));
+  transition:
+    transform 0.24s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.24s ease-out,
+    border-color 0.24s ease-out;
+}
+
+.stage-light[data-accent="true"] {
+  --light-rgb: 245, 158, 11;
+}
+
+.stage-light[data-accent="false"] {
+  --light-rgb: 56, 189, 248;
+}
+
+.stage-light.is-lit {
+  --beam-alpha: 0.38;
+  --orb-core: 0.96;
+  --orb-alpha: 0.92;
+  --orb-border: 0.95;
+  --orb-glow: 0.85;
+  --orb-scale: 1.28;
+  transition: none;
+}
+
+.stage-light.is-lit .stage-light-orb,
+.stage-light.is-lit::before {
+  transition: none;
+}
+
+body[data-bg-mode="lights"] .stage-light.is-lit {
+  --beam-alpha: 0.52;
+  --orb-scale: 1.38;
+}
+
+/* Realistic Mechanical Metronome Container */
+.bg-metronome {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding-block-end: clamp(2rem, 8dvh, 5rem);
+}
+
+.metronome-svg {
+  width: auto;
+  height: min(84dvh, 660px);
+  max-width: 94vw;
+  filter: drop-shadow(0 24px 48px rgba(0, 0, 0, 0.6));
+}
+
+#pendulum-arm {
+  transform-box: view-box;
+  transform-origin: 200px 445px;
+  transform: rotate(var(--pendulum-angle, 0deg));
+  will-change: transform;
+}
+
+/* =========================
+   Foreground Control Panel
+   ========================= */
+.metronome-panel {
+  position: relative;
+  z-index: 2;
+  width: min(100%, 440px);
+  background: var(--bg-surface);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid var(--border-subtle);
+  border-radius: 28px;
+  padding: clamp(1.1rem, 3.5vw, 1.5rem);
+  box-shadow:
+    0 24px 64px rgba(0, 0, 0, 0.6),
+    inset 0 1px 0 rgba(255, 255, 255, 0.09);
+  display: flex;
+  flex-direction: column;
+  gap: 1.05rem;
+}
+
+/* Tempo Row: -5 -1 [input] +1 +5 */
+.tempo-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(48px, 1fr)) minmax(96px, 1.45fr) repeat(2, minmax(48px, 1fr));
+  gap: 0.5rem;
+  align-items: center;
+}
+
+.step-btn {
+  appearance: none;
+  border: 1px solid var(--border-subtle);
+  background: rgba(255, 255, 255, 0.05);
+  color: var(--text-primary);
+  font: inherit;
+  font-size: 1rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  min-height: 50px;
+  min-width: 48px;
+  border-radius: 14px;
+  cursor: pointer;
+  user-select: none;
+  transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.08s ease;
+}
+
+.step-btn:hover {
+  background: rgba(255, 255, 255, 0.11);
+  border-color: var(--border-strong);
+}
+
+.step-btn:active {
+  transform: scale(0.95);
+}
+
+.tempo-input-wrap {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+#tempo-input {
+  width: 100%;
+  min-height: 58px;
+  padding: 0.35rem 0.5rem;
+  border-radius: 16px;
+  border: 1.5px solid var(--border-strong);
+  background: rgba(6, 9, 15, 0.68);
+  color: var(--text-primary);
+  font: inherit;
+  font-size: clamp(1.85rem, 6vw, 2.35rem);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+  letter-spacing: -0.02em;
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+#tempo-input:hover {
+  border-color: rgba(255, 255, 255, 0.36);
+}
+
+/* Compás Row (1..8) */
+.meter-fieldset {
+  border: 0;
+  margin: 0;
+  padding: 0;
+  min-inline-size: 0;
+}
+
+.meter-grid {
+  display: grid;
+  grid-template-columns: repeat(8, 1fr);
+  gap: 0.38rem;
+}
+
+.meter-item {
+  position: relative;
+}
+
+.meter-pill {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 48px;
+  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  background: rgba(255, 255, 255, 0.025);
+  color: rgba(148, 163, 184, 0.55);
+  font-size: 0.95rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+  user-select: none;
+  position: relative;
+  transition:
+    background-color 0.15s ease,
+    border-color 0.15s ease,
+    color 0.15s ease,
+    box-shadow 0.18s ease,
+    transform 0.12s ease;
+}
+
+/* Subtle accent dot on Beat 1 to signify distinct beat-1 sound */
+.meter-pill[data-beat-pill="1"]::after {
+  content: "";
+  position: absolute;
+  inset-block-end: 5px;
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: var(--accent-one);
+  opacity: 0.85;
+}
+
+/* Beats active inside the current measure (1..compás) */
+.meter-pill.in-bar {
+  background: rgba(255, 255, 255, 0.075);
+  border-color: rgba(255, 255, 255, 0.16);
+  color: var(--text-primary);
+}
+
+/* Selected compás count endpoint */
+.meter-item input:checked + .meter-pill {
+  border-color: rgba(56, 189, 248, 0.72);
+  background: rgba(56, 189, 248, 0.16);
+  color: #ffffff;
+}
+
+.meter-pill:hover {
+  border-color: var(--border-strong);
+  color: var(--text-primary);
+}
+
+/* Live beat pulse feedback */
+.meter-pill.is-beat-accent {
+  background: rgba(245, 158, 11, 0.34);
+  border-color: var(--accent-one);
+  color: #ffffff;
+  box-shadow: 0 0 18px var(--accent-one-glow);
+  transform: translateY(-1px);
+  transition: none;
+}
+
+.meter-pill.is-beat-normal {
+  background: rgba(56, 189, 248, 0.32);
+  border-color: var(--accent-rest);
+  color: #ffffff;
+  box-shadow: 0 0 16px var(--accent-rest-glow);
+  transform: translateY(-1px);
+  transition: none;
+}
+
+/* Actions Row: Play/Stop + Config */
+.actions-row {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 0.65rem;
+  align-items: center;
+}
+
+.play-btn {
+  appearance: none;
+  border: 1px solid rgba(56, 189, 248, 0.4);
+  background: linear-gradient(135deg, rgba(56, 189, 248, 0.24), rgba(14, 165, 233, 0.14));
+  color: #ffffff;
+  min-height: 54px;
+  border-radius: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition:
+    background 0.18s ease,
+    border-color 0.18s ease,
+    box-shadow 0.18s ease,
+    transform 0.08s ease;
+}
+
+.play-btn:hover {
+  border-color: rgba(56, 189, 248, 0.75);
+  box-shadow: 0 0 24px rgba(56, 189, 248, 0.22);
+}
+
+.play-btn:active {
+  transform: scale(0.98);
+}
+
+.play-btn .icon-stop {
+  display: none;
+}
+
+.play-btn[aria-pressed="true"] {
+  border-color: rgba(245, 158, 11, 0.65);
+  background: linear-gradient(135deg, rgba(245, 158, 11, 0.26), rgba(217, 119, 6, 0.15));
+}
+
+.play-btn[aria-pressed="true"]:hover {
+  box-shadow: 0 0 24px rgba(245, 158, 11, 0.25);
+}
+
+.play-btn[aria-pressed="true"] .icon-play {
+  display: none;
+}
+
+.play-btn[aria-pressed="true"] .icon-stop {
+  display: block;
+}
+
+.config-btn {
+  appearance: none;
+  border: 1px solid var(--border-subtle);
+  background: rgba(255, 255, 255, 0.055);
+  color: var(--text-primary);
+  min-width: 54px;
+  min-height: 54px;
+  border-radius: 16px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.08s ease;
+}
+
+.config-btn:hover {
+  background: rgba(255, 255, 255, 0.12);
+  border-color: var(--border-strong);
+}
+
+.config-btn:active {
+  transform: scale(0.96);
+}
+
+/* =========================
+   Native Config Modal Dialog
+   ========================= */
+dialog:modal {
+  overscroll-behavior: contain;
+}
+
+dialog::backdrop {
+  overflow: hidden;
+  overscroll-behavior: contain;
+  background-color: rgba(3, 5, 10, 0.72);
+  backdrop-filter: blur(8px);
+}
+
+#config-dialog {
+  border: 1px solid var(--border-strong);
+  border-radius: 24px;
+  background: var(--bg-dialog);
+  color: var(--text-primary);
+  width: min(92vw, 400px);
+  padding: 0;
+  box-shadow: 0 28px 70px rgba(0, 0, 0, 0.75);
+}
+
+#config-dialog[open] {
+  display: flex;
+  flex-direction: column;
+}
+
+.dialog-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 1.1rem 1.25rem;
+  border-block-end: 1px solid var(--border-subtle);
+}
+
+.dialog-header h1 {
+  margin: 0;
+  font-size: 1.1rem;
+  font-weight: 650;
+  letter-spacing: -0.01em;
+}
+
+.dialog-close-btn {
+  appearance: none;
+  border: 1px solid transparent;
+  background: rgba(255, 255, 255, 0.05);
+  color: var(--text-muted);
+  min-width: 48px;
+  min-height: 48px;
+  border-radius: 12px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.dialog-close-btn:hover {
+  background: rgba(255, 255, 255, 0.11);
+  color: var(--text-primary);
+}
+
+.dialog-body {
+  padding: 1.25rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1.15rem;
+  max-height: min(76dvh, 560px);
+  overflow-y: auto;
+}
+
+.config-section {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  padding: 0.9rem;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.field-group {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.field-group label,
+.bg-fieldset legend {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+.select-with-preview {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 0.5rem;
+  align-items: center;
+}
+
+select {
+  appearance: none;
+  width: 100%;
+  min-height: 48px;
+  padding: 0.6rem 2.25rem 0.6rem 0.85rem;
+  border-radius: 12px;
+  border: 1px solid var(--border-strong);
+  background-color: rgba(6, 9, 15, 0.75);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%2394a3b8' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 0.75rem center;
+  color: var(--text-primary);
+  font: inherit;
+  font-size: max(1rem, 1em);
+  cursor: pointer;
+}
+
+.preview-btn {
+  appearance: none;
+  border: 1px solid var(--border-subtle);
+  background: rgba(255, 255, 255, 0.06);
+  color: var(--text-primary);
+  min-width: 48px;
+  min-height: 48px;
+  border-radius: 12px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.preview-btn:hover {
+  background: rgba(255, 255, 255, 0.13);
+  border-color: var(--border-strong);
+}
+
+input[type="range"] {
+  width: 100%;
+  min-height: 36px;
+  margin: 0;
+  accent-color: var(--accent-rest);
+  cursor: pointer;
+}
+
+#pitch-accent {
+  accent-color: var(--accent-one);
+}
+
+/* Background Selector Radio Pills */
+.bg-fieldset {
+  border: 0;
+  margin: 0;
+  padding: 0;
+  min-inline-size: 0;
+}
+
+.bg-fieldset legend {
+  padding: 0;
+  margin-block-end: 0.45rem;
+}
+
+.bg-options {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 0.45rem;
+}
+
+.bg-option label {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 48px;
+  padding-inline: 0.65rem;
+  border-radius: 12px;
+  border: 1px solid var(--border-subtle);
+  background: rgba(255, 255, 255, 0.04);
+  color: var(--text-muted);
+  font-size: 0.92rem;
+  font-weight: 600;
+  cursor: pointer;
+  user-select: none;
+  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+
+.bg-option label:hover {
+  border-color: var(--border-strong);
+  color: var(--text-primary);
+}
+
+.bg-option input:checked + label {
+  background: rgba(56, 189, 248, 0.16);
+  border-color: rgba(56, 189, 248, 0.75);
+  color: #ffffff;
+}
+
+/* Accessible High-Contrast Focus Outlines */
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+.meter-item input:focus-visible + .meter-pill,
+.bg-option input:focus-visible + label {
+  outline: 2.5px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+@media (max-width: 420px) {
+  .metronome-panel {
+    padding: 0.95rem;
+    border-radius: 22px;
+  }
+
+  .meter-grid {
+    gap: 0.25rem;
+  }
+
+  .tempo-row {
+    gap: 0.35rem;
+  }
+}
