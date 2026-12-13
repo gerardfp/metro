@@ -8,14 +8,14 @@
   <link rel="stylesheet" href="style.css">
 </head>
 <body data-bg-mode="both">
-  <div class="bg-stage" aria-hidden="true">
-    <div class="bg-lights" id="bg-lights">
-      <div class="ambient-bloom" id="ambient-bloom"></div>
-      <div class="light-array" id="light-array"></div>
-    </div>
+  <div class="ambient-bloom" id="ambient-bloom" aria-hidden="true"></div>
 
-    <div class="bg-metronome" id="bg-metronome">
-      <svg class="metronome-svg" viewBox="0 0 400 580" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <div class="bg-lights" id="bg-lights" aria-hidden="true">
+    <div class="light-array" id="light-array"></div>
+  </div>
+
+  <div class="bg-metronome" id="bg-metronome" aria-hidden="true">
+    <svg class="metronome-svg" viewBox="0 0 400 572" fill="none" xmlns="http://www.w3.org/2000/svg">
         <defs>
           <linearGradient id="wood-body" x1="80" y1="40" x2="320" y2="540" gradientUnits="userSpaceOnUse">
             <stop offset="0%" stop-color="#2c221e" />
@@ -130,7 +130,6 @@
         <!-- Brass inlay badge trim -->
         <rect x="166" y="476" width="68" height="10" rx="5" fill="url(#brass-weight)" opacity="0.65" />
       </svg>
-    </div>
   </div>
 
   <main class="metronome-panel">
